@@ -24,7 +24,7 @@ let bernoulliSample = lam p:Float.
 external externalBinomialLogPmf : Int -> Int -> Float -> Float
 external externalBinomialSample ! : Int -> Float -> Int
 let binomialLogPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
-  if and (geqi n 0) (or (lti x 0) (gti x n)) then negf inf
+  if or (lti x 0) (gti x n) then negf inf
   else externalBinomialLogPmf x n theta
 let binomialPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
   exp (binomialLogPmf n theta x)
@@ -46,7 +46,7 @@ let betaSample = lam alpha:Float. lam beta:Float.
 external externalBetaBinomialLogPmf : Int -> Int -> Float -> Float -> Float
 external externalBetaBinomialSample ! : Int -> Float -> Float -> Int
 let betaBinomialLogPmf : Int -> Float -> Float -> Int -> Float = lam n. lam alpha. lam beta. lam x.
-  if and (geqi n 0) (or (lti x 0) (gti x n)) then negf inf
+  if or (lti x 0) (gti x n) then negf inf
   else externalBetaBinomialLogPmf x n alpha beta
 let betaBinomialPmf : Int -> Float -> Float -> Int -> Float = lam n. lam alpha. lam beta. lam x.
   exp (betaBinomialLogPmf n alpha beta x)
@@ -72,7 +72,7 @@ let chiSquareSample : Float -> Float = lam nu.
 external externalDiscreteRangeLogPmf : Int -> Int -> Int -> Float
 external externalDiscreteRangeSample ! : Int -> Int -> Int
 let discreteRangeLogPmf : Int -> Int -> Int -> Float = lam lower. lam upper. lam x.
-  if and (leqi lower upper) (or (lti x lower) (gti x upper)) then negf inf
+  if or (lti x lower) (gti x upper) then negf inf
   else externalDiscreteRangeLogPmf x lower upper
 let discreteRangePmf : Int -> Int -> Int -> Float = lam lower. lam upper. lam x.
   exp (discreteRangeLogPmf lower upper x)
@@ -152,10 +152,10 @@ let poissonSample : Float -> Int = lam lambda.
 -- Uniform, with lower bound alpha and upper bound beta (as in Stan)
 external externalUniformLogPdf : Float -> Float -> Float -> Float
 external externalUniformSample ! : Float -> Float -> Float
-let uniformPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
-  exp (externalUniformLogPdf x alpha beta)
 let uniformLogPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
   externalUniformLogPdf x alpha beta
+let uniformPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
+  exp (uniformLogPdf alpha beta x)
 let uniformSample : Float -> Float -> Float = lam alpha. lam beta.
   externalUniformSample alpha beta
 
