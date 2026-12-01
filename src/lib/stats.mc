@@ -20,16 +20,16 @@ let bernoulliLogPmf = lam p:Float. lam x:Bool.
 let bernoulliSample = lam p:Float.
   externalBernoulliSample p
 
--- Binomial, with N trials and success probability theta (as in Stan)
-external externalBinomialLogPmf : Int -> Int -> Float -> Float
-external externalBinomialSample ! : Int -> Float -> Int
-let binomialLogPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
+-- Beta-binomial, with N trials and shape parameters alpha and beta (as in Stan)
+external externalBetaBinomialLogPmf : Int -> Int -> Float -> Float -> Float
+external externalBetaBinomialSample ! : Int -> Float -> Float -> Int
+let betaBinomialLogPmf : Int -> Float -> Float -> Int -> Float = lam n. lam alpha. lam beta. lam x.
   if or (lti x 0) (gti x n) then negf inf
-  else externalBinomialLogPmf x n theta
-let binomialPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
-  exp (binomialLogPmf n theta x)
-let binomialSample = lam n:Int. lam theta:Float.
-  externalBinomialSample n theta
+  else externalBetaBinomialLogPmf x n alpha beta
+let betaBinomialPmf : Int -> Float -> Float -> Int -> Float = lam n. lam alpha. lam beta. lam x.
+  exp (betaBinomialLogPmf n alpha beta x)
+let betaBinomialSample : Int -> Float -> Float -> Int = lam n. lam alpha. lam beta.
+  externalBetaBinomialSample n alpha beta
 
 -- Beta, with shape parameters alpha and beta (as in Stan)
 external externalBetaLogPdf : Float -> Float -> Float -> Float
@@ -42,16 +42,16 @@ let betaPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
 let betaSample = lam alpha:Float. lam beta:Float.
   externalBetaSample alpha beta
 
--- Beta-binomial, with N trials and shape parameters alpha and beta (as in Stan)
-external externalBetaBinomialLogPmf : Int -> Int -> Float -> Float -> Float
-external externalBetaBinomialSample ! : Int -> Float -> Float -> Int
-let betaBinomialLogPmf : Int -> Float -> Float -> Int -> Float = lam n. lam alpha. lam beta. lam x.
+-- Binomial, with N trials and success probability theta (as in Stan)
+external externalBinomialLogPmf : Int -> Int -> Float -> Float
+external externalBinomialSample ! : Int -> Float -> Int
+let binomialLogPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
   if or (lti x 0) (gti x n) then negf inf
-  else externalBetaBinomialLogPmf x n alpha beta
-let betaBinomialPmf : Int -> Float -> Float -> Int -> Float = lam n. lam alpha. lam beta. lam x.
-  exp (betaBinomialLogPmf n alpha beta x)
-let betaBinomialSample : Int -> Float -> Float -> Int = lam n. lam alpha. lam beta.
-  externalBetaBinomialSample n alpha beta
+  else externalBinomialLogPmf x n theta
+let binomialPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
+  exp (binomialLogPmf n theta x)
+let binomialSample = lam n:Int. lam theta:Float.
+  externalBinomialSample n theta
 
 -- Chi-square, with degrees of freedom nu (as in Stan)
 external externalChiSquareLogPdf : Float -> Float -> Float
@@ -158,6 +158,8 @@ let uniformPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
   exp (uniformLogPdf alpha beta x)
 let uniformSample : Float -> Float -> Float = lam alpha. lam beta.
   externalUniformSample alpha beta
+
+-- Internal definition
 
 -- Geometric, the number of failures before the first success with success
 -- probability p
