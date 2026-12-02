@@ -33,6 +33,20 @@ let miStatsExtMap =
         cLibraries = []
       }
     ]),
+    ("externalBetaBinomialLogPmf", [
+      { expr = "Mi_stats.mi_beta_binomial_lpmf",
+        ty = tyarrows_ [tyint_, tyint_, tyfloat_, tyfloat_, tyfloat_],
+        libraries = ["mi_stats"],
+        cLibraries = []
+      }
+    ]),
+    ("externalBetaBinomialSample", [
+      { expr = "Mi_stats.mi_beta_binomial_rng_",
+        ty = tyarrows_ [tyint_, tyfloat_, tyfloat_, tyint_],
+        libraries = ["mi_stats"],
+        cLibraries = []
+      }
+    ]),
     ("externalBinomialLogPmf", [
       { expr = "Mi_stats.mi_binomial_lpmf",
         ty = tyarrows_ [tyint_, tyint_, tyfloat_, tyfloat_],
@@ -57,20 +71,6 @@ let miStatsExtMap =
     ("externalBetaSample", [
       { expr = "Mi_stats.mi_beta_rng_",
         ty = tyarrows_ [tyfloat_, tyfloat_, tyfloat_],
-        libraries = ["mi_stats"],
-        cLibraries = []
-      }
-    ]),
-    ("externalBetaBinomialLogPmf", [
-      { expr = "Mi_stats.mi_beta_binomial_lpmf",
-        ty = tyarrows_ [tyint_, tyint_, tyfloat_, tyfloat_, tyfloat_],
-        libraries = ["mi_stats"],
-        cLibraries = []
-      }
-    ]),
-    ("externalBetaBinomialSample", [
-      { expr = "Mi_stats.mi_beta_binomial_rng_",
-        ty = tyarrows_ [tyint_, tyfloat_, tyfloat_, tyint_],
         libraries = ["mi_stats"],
         cLibraries = []
       }

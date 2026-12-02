@@ -5,14 +5,14 @@
 #include "./mi_error.cpp"
 #include "./mi_rng.cpp"
 
-extern "C" CAMLprim double mi_normal_lpdf_unwrapped(double x, double mu, double sigma) {
-  return mi_catch([&] { return mi_normal_lpdf(x, mu, sigma); });
+extern "C" CAMLprim double mi_normal_lpdf_unwrapped(double y, double mu, double sigma) {
+  return mi_catch([&] { return mi_normal_lpdf(y, mu, sigma); });
 }
 
-extern "C" CAMLprim value mi_normal_lpdf_wrapped(value x, value mu, value sigma) {
-  CAMLparam3(x, mu, sigma);
+extern "C" CAMLprim value mi_normal_lpdf_wrapped(value y, value mu, value sigma) {
+  CAMLparam3(y, mu, sigma);
   CAMLreturn(caml_copy_double(mi_catch([&] {
-    return mi_normal_lpdf(Double_val(x), Double_val(mu), Double_val(sigma));
+    return mi_normal_lpdf(Double_val(y), Double_val(mu), Double_val(sigma));
   })));
 }
 

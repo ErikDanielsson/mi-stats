@@ -20,45 +20,45 @@ let bernoulliLogPmf = lam p:Float. lam x:Bool.
 let bernoulliSample = lam p:Float.
   externalBernoulliSample p
 
--- Binomial, with N trials and success probability theta (as in Stan)
-external externalBinomialLogPmf : Int -> Int -> Float -> Float
-external externalBinomialSample ! : Int -> Float -> Int
-let binomialLogPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
-  if and (geqi n 0) (or (lti x 0) (gti x n)) then negf inf
-  else externalBinomialLogPmf x n theta
-let binomialPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
-  exp (binomialLogPmf n theta x)
-let binomialSample = lam n:Int. lam theta:Float.
-  externalBinomialSample n theta
-
--- Beta, with shape parameters alpha and beta (as in Stan)
-external externalBetaLogPdf : Float -> Float -> Float -> Float
-external externalBetaSample ! : Float -> Float -> Float
-let betaLogPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
-  if or (ltf x 0.) (gtf x 1.) then negf inf
-  else externalBetaLogPdf x alpha beta
-let betaPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
-  exp (betaLogPdf alpha beta x)
-let betaSample = lam alpha:Float. lam beta:Float.
-  externalBetaSample alpha beta
-
 -- Beta-binomial, with N trials and shape parameters alpha and beta (as in Stan)
 external externalBetaBinomialLogPmf : Int -> Int -> Float -> Float -> Float
 external externalBetaBinomialSample ! : Int -> Float -> Float -> Int
 let betaBinomialLogPmf : Int -> Float -> Float -> Int -> Float = lam n. lam alpha. lam beta. lam x.
-  if and (geqi n 0) (or (lti x 0) (gti x n)) then negf inf
+  if or (lti x 0) (gti x n) then negf inf
   else externalBetaBinomialLogPmf x n alpha beta
 let betaBinomialPmf : Int -> Float -> Float -> Int -> Float = lam n. lam alpha. lam beta. lam x.
   exp (betaBinomialLogPmf n alpha beta x)
 let betaBinomialSample : Int -> Float -> Float -> Int = lam n. lam alpha. lam beta.
   externalBetaBinomialSample n alpha beta
 
+-- Beta, with shape parameters alpha and beta (as in Stan)
+external externalBetaLogPdf : Float -> Float -> Float -> Float
+external externalBetaSample ! : Float -> Float -> Float
+let betaLogPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
+  if or (leqf x 0.) (geqf x 1.) then negf inf
+  else externalBetaLogPdf x alpha beta
+let betaPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
+  exp (betaLogPdf alpha beta x)
+let betaSample = lam alpha:Float. lam beta:Float.
+  externalBetaSample alpha beta
+
+-- Binomial, with N trials and success probability theta (as in Stan)
+external externalBinomialLogPmf : Int -> Int -> Float -> Float
+external externalBinomialSample ! : Int -> Float -> Int
+let binomialLogPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
+  if or (lti x 0) (gti x n) then negf inf
+  else externalBinomialLogPmf x n theta
+let binomialPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
+  exp (binomialLogPmf n theta x)
+let binomialSample = lam n:Int. lam theta:Float.
+  externalBinomialSample n theta
+
 -- Chi-square, with degrees of freedom nu (as in Stan)
 external externalChiSquareLogPdf : Float -> Float -> Float
 external externalChiSquareCdf : Float -> Float -> Float
 external externalChiSquareSample ! : Float -> Float
 let chiSquareLogPdf : Float -> Float -> Float = lam nu. lam x.
-  if ltf x 0. then negf inf
+  if or (leqf x 0.) (eqf x inf) then negf inf
   else externalChiSquareLogPdf x nu
 let chiSquarePdf : Float -> Float -> Float = lam nu. lam x.
   exp (chiSquareLogPdf nu x)
@@ -72,7 +72,7 @@ let chiSquareSample : Float -> Float = lam nu.
 external externalDiscreteRangeLogPmf : Int -> Int -> Int -> Float
 external externalDiscreteRangeSample ! : Int -> Int -> Int
 let discreteRangeLogPmf : Int -> Int -> Int -> Float = lam lower. lam upper. lam x.
-  if and (leqi lower upper) (or (lti x lower) (gti x upper)) then negf inf
+  if or (lti x lower) (gti x upper) then negf inf
   else externalDiscreteRangeLogPmf x lower upper
 let discreteRangePmf : Int -> Int -> Int -> Float = lam lower. lam upper. lam x.
   exp (discreteRangeLogPmf lower upper x)
@@ -142,7 +142,7 @@ let paretoType2Sample : Float -> Float -> Float -> Float = lam mu. lam lambda. l
 external externalPoissonLogPmf : Int -> Float -> Float
 external externalPoissonSample ! : Float -> Int
 let poissonLogPmf : Float -> Int -> Float = lam lambda. lam x.
-  if lti x 0 then negf inf
+  if leqi x 0 then negf inf
   else externalPoissonLogPmf x lambda
 let poissonPmf : Float -> Int -> Float = lam lambda. lam x.
   exp (poissonLogPmf lambda x)
@@ -152,12 +152,14 @@ let poissonSample : Float -> Int = lam lambda.
 -- Uniform, with lower bound alpha and upper bound beta (as in Stan)
 external externalUniformLogPdf : Float -> Float -> Float -> Float
 external externalUniformSample ! : Float -> Float -> Float
-let uniformPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
-  exp (externalUniformLogPdf x alpha beta)
 let uniformLogPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
   externalUniformLogPdf x alpha beta
+let uniformPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
+  exp (uniformLogPdf alpha beta x)
 let uniformSample : Float -> Float -> Float = lam alpha. lam beta.
   externalUniformSample alpha beta
+
+-- Internal definition
 
 -- Geometric, the number of failures before the first success with success
 -- probability p
@@ -167,6 +169,14 @@ let geometricLogPmf : Float -> Int -> Float = lam p. lam x.
   addf (mulf (int2float x) (log (subf 1. p))) (log p)
 let geometricPmf : Float -> Int -> Float = lam p. lam x.
   exp (geometricLogPmf p x)
+
+-- Lomax is a Pareto type 2 with mu = 0
+let lomaxLogPdf : Float -> Float -> Float -> Float = lam lambda. lam alpha. lam x.
+  paretoType2LogPdf 0. lambda alpha x
+let lomaxPdf : Float -> Float -> Float -> Float = lam lambda. lam alpha. lam x.
+  exp (lomaxLogPdf lambda alpha x)
+let lomaxSample : Float -> Float -> Float = lam lambda. lam alpha.
+  paretoType2Sample 0. lambda alpha
 
 -- Reciprocal (log-uniform) on [a, b]
 let reciprocalSample : Float -> Float -> Float = lam a. lam b.
@@ -294,7 +304,7 @@ utest paretoType2Sample 1. 2. 3. with 1. using lam a. lam b. geqf a b in
 utest poissonPmf 3. 2 with 0.224041807655 using _eqf in
 utest poissonPmf 0.5 3 with 0.012636055411 using _eqf in
 utest poissonPmf 0.5 5 with 0.000157950693 using _eqf in
-utest poissonPmf 2. 0 with 0.135335283237 using _eqf in
+utest poissonPmf 2. 1 with 0.270670566473 using _eqf in
 utest poissonPmf 0.5 2 with 0.075816332464 using _eqf in
 utest poissonPmf 2.5 4 with 0.133601885781 using _eqf in
 utest poissonPmf 0.4 4 with 0.000715008049 using _eqf in
@@ -307,6 +317,14 @@ utest uniformPdf 0.5 4. 1. with 0.285714285714 using _eqf in
 utest uniformLogPdf 0. 4. 1. with -1.386294361120 using _eqf in
 utest uniformLogPdf 2. 5. 1. with negf inf using eqf in
 utest uniformSample 2. 5. with 0. using lam a. lam b. and (geqf a 2.) (leqf a 5.) in
+
+-- Testing Lomax (the values distinguish lambda and alpha)
+utest lomaxPdf 2. 3. 3. with 0.0384 using _eqf in
+utest lomaxLogPdf 2. 3. 3. with -3.25969781939 using _eqf in
+utest lomaxPdf 2. 3. 1. with 0.296296296296 using _eqf in
+utest lomaxPdf 0.5 2. 1. with 0.148148148148 using _eqf in
+utest lomaxLogPdf 1. 1. 0.1 with -0.190620359609 using _eqf in
+utest lomaxSample 2. 3. with 0.5 using lam a. lam b. geqf a b in
 
 -- Testing Geometric
 utest geometricPmf 0.3 0 with 0.3 using _eqf in
