@@ -170,6 +170,14 @@ let geometricLogPmf : Float -> Int -> Float = lam p. lam x.
 let geometricPmf : Float -> Int -> Float = lam p. lam x.
   exp (geometricLogPmf p x)
 
+-- Lomax is a Pareto type 2 with mu = 0
+let lomaxLogPdf : Float -> Float -> Float -> Float = lam lambda. lam alpha. lam x.
+  paretoType2LogPdf 0. lambda alpha x
+let lomaxPdf : Float -> Float -> Float -> Float = lam lambda. lam alpha. lam x.
+  exp (lomaxLogPdf lambda alpha x)
+let lomaxSample : Float -> Float -> Float = lam lambda. lam alpha.
+  paretoType2Sample 0. lambda alpha
+
 -- Reciprocal (log-uniform) on [a, b]
 let reciprocalSample : Float -> Float -> Float = lam a. lam b.
   exp (uniformSample (log a) (log b))
@@ -309,6 +317,14 @@ utest uniformPdf 0.5 4. 1. with 0.285714285714 using _eqf in
 utest uniformLogPdf 0. 4. 1. with -1.386294361120 using _eqf in
 utest uniformLogPdf 2. 5. 1. with negf inf using eqf in
 utest uniformSample 2. 5. with 0. using lam a. lam b. and (geqf a 2.) (leqf a 5.) in
+
+-- Testing Lomax (the values distinguish lambda and alpha)
+utest lomaxPdf 2. 3. 3. with 0.0384 using _eqf in
+utest lomaxLogPdf 2. 3. 3. with -3.25969781939 using _eqf in
+utest lomaxPdf 2. 3. 1. with 0.296296296296 using _eqf in
+utest lomaxPdf 0.5 2. 1. with 0.148148148148 using _eqf in
+utest lomaxLogPdf 1. 1. 0.1 with -0.190620359609 using _eqf in
+utest lomaxSample 2. 3. with 0.5 using lam a. lam b. geqf a b in
 
 -- Testing Geometric
 utest geometricPmf 0.3 0 with 0.3 using _eqf in
