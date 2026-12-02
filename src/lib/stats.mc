@@ -35,7 +35,7 @@ let betaBinomialSample : Int -> Float -> Float -> Int = lam n. lam alpha. lam be
 external externalBetaLogPdf : Float -> Float -> Float -> Float
 external externalBetaSample ! : Float -> Float -> Float
 let betaLogPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
-  if or (ltf x 0.) (gtf x 1.) then negf inf
+  if or (leqf x 0.) (geqf x 1.) then negf inf
   else externalBetaLogPdf x alpha beta
 let betaPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
   exp (betaLogPdf alpha beta x)
@@ -58,7 +58,7 @@ external externalChiSquareLogPdf : Float -> Float -> Float
 external externalChiSquareCdf : Float -> Float -> Float
 external externalChiSquareSample ! : Float -> Float
 let chiSquareLogPdf : Float -> Float -> Float = lam nu. lam x.
-  if ltf x 0. then negf inf
+  if or (leqf x 0.) (eqf x inf) then negf inf
   else externalChiSquareLogPdf x nu
 let chiSquarePdf : Float -> Float -> Float = lam nu. lam x.
   exp (chiSquareLogPdf nu x)
@@ -142,7 +142,7 @@ let paretoType2Sample : Float -> Float -> Float -> Float = lam mu. lam lambda. l
 external externalPoissonLogPmf : Int -> Float -> Float
 external externalPoissonSample ! : Float -> Int
 let poissonLogPmf : Float -> Int -> Float = lam lambda. lam x.
-  if lti x 0 then negf inf
+  if leqi x 0 then negf inf
   else externalPoissonLogPmf x lambda
 let poissonPmf : Float -> Int -> Float = lam lambda. lam x.
   exp (poissonLogPmf lambda x)
@@ -304,7 +304,7 @@ utest paretoType2Sample 1. 2. 3. with 1. using lam a. lam b. geqf a b in
 utest poissonPmf 3. 2 with 0.224041807655 using _eqf in
 utest poissonPmf 0.5 3 with 0.012636055411 using _eqf in
 utest poissonPmf 0.5 5 with 0.000157950693 using _eqf in
-utest poissonPmf 2. 0 with 0.135335283237 using _eqf in
+utest poissonPmf 2. 1 with 0.270670566473 using _eqf in
 utest poissonPmf 0.5 2 with 0.075816332464 using _eqf in
 utest poissonPmf 2.5 4 with 0.133601885781 using _eqf in
 utest poissonPmf 0.4 4 with 0.000715008049 using _eqf in
