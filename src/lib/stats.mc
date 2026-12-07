@@ -46,8 +46,7 @@ let betaSample = lam alpha:Float. lam beta:Float.
 external externalBinomialLogPmf : Int -> Int -> Float -> Float
 external externalBinomialSample ! : Int -> Float -> Int
 let binomialLogPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
-  if or (lti x 0) (gti x n) then negf inf
-  else externalBinomialLogPmf x n theta
+  externalBinomialLogPmf x n theta
 let binomialPmf : Int -> Float -> Int -> Float = lam n. lam theta. lam x.
   exp (binomialLogPmf n theta x)
 let binomialSample = lam n:Int. lam theta:Float.
@@ -72,8 +71,7 @@ let chiSquareSample : Float -> Float = lam nu.
 external externalDiscreteRangeLogPmf : Int -> Int -> Int -> Float
 external externalDiscreteRangeSample ! : Int -> Int -> Int
 let discreteRangeLogPmf : Int -> Int -> Int -> Float = lam lower. lam upper. lam x.
-  if or (lti x lower) (gti x upper) then negf inf
-  else externalDiscreteRangeLogPmf x lower upper
+  externalDiscreteRangeLogPmf x lower upper
 let discreteRangePmf : Int -> Int -> Int -> Float = lam lower. lam upper. lam x.
   exp (discreteRangeLogPmf lower upper x)
 let discreteRangeSample : Int -> Int -> Int = lam lower. lam upper.
@@ -237,6 +235,8 @@ utest betaPdf 0.5 0.5 0.5 with 0.636619772368 using _eqf in
 utest betaSample 2. 2. with 0. using lam a. lam b. and (geqf a 0.) (leqf a 1.) in
 
 -- Testing Beta-binomial (the values distinguish N, alpha and beta)
+utest betaBinomialPmf -1 2. 3. 1 with 0. using _eqf in
+utest betaBinomialPmf 0 2. 3. 1 with 0. using _eqf in
 utest betaBinomialPmf 5 2. 3. 1 with 0.238095238095 using _eqf in
 utest betaBinomialPmf 5 3. 2. 1 with 0.119047619048 using _eqf in
 utest exp (betaBinomialLogPmf 4 2. 1. 0) with 0.066666666667 using _eqf in
@@ -254,6 +254,8 @@ utest chiSquareCdf 4. 2. with 0.264241117657 using _eqf in
 utest chiSquareSample 2. with 0. using lam a. lam b. geqf a 0. in
 
 -- Testing Discrete range (the values distinguish lower and upper, with both bounds inclusive)
+utest discreteRangePmf 3 7 8 with 0. using _eqf in
+utest discreteRangePmf 3 7 2 with 0. using _eqf in
 utest discreteRangePmf 3 7 7 with 0.2 using _eqf in
 utest discreteRangePmf 3 7 3 with 0.2 using _eqf in
 utest exp (discreteRangeLogPmf 1 6 4) with 0.166666666667 using _eqf in
