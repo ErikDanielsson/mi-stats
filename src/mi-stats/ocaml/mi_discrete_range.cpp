@@ -6,7 +6,7 @@
 #include "./mi_rng.cpp"
 
 extern "C" CAMLprim double mi_discrete_range_lpmf_unwrapped(value y, value lower, value upper) {
-  return mi_catch([&] { return mi_discrete_range_lpmf(Long_val(y), Long_val(lower), Long_val(upper)); });
+  return mi_catch([&] { return mi_discrete_range_lpmf(y, lower, upper); });
 }
 
 extern "C" CAMLprim value mi_discrete_range_lpmf_wrapped(value y, value lower, value upper) {
@@ -17,7 +17,7 @@ extern "C" CAMLprim value mi_discrete_range_lpmf_wrapped(value y, value lower, v
 }
 
 extern "C" CAMLprim value mi_discrete_range_rng_unwrapped(value lower, value upper, value mt) {
-  return Val_long(mi_catch([&] { return mi_discrete_range_rng(Long_val(lower), Long_val(upper), Mi_rng_val(mt)); }));
+  return Val_long(mi_catch([&] { return mi_discrete_range_rng(lower, upper, Mi_rng_val(mt)); }));
 }
 
 extern "C" CAMLprim value mi_discrete_range_rng_wrapped(value lower, value upper, value mt) {

@@ -12,9 +12,9 @@ external mi_bernoulli_rng : (float [@unboxed]) -> mi_rng -> bool
   = "mi_bernoulli_rng_wrapped" "mi_bernoulli_rng_unwrapped" [@@noalloc]
 let mi_bernoulli_rng_ : float -> bool = fun p -> mi_bernoulli_rng p !global_rng
 
-external mi_beta_binomial_lpmf : int -> int -> (float [@unboxed]) -> (float [@unboxed]) -> (float [@unboxed])
+external mi_beta_binomial_lpmf : (int [@untagged]) -> (int [@untagged]) -> (float [@unboxed]) -> (float [@unboxed]) -> (float [@unboxed])
   = "mi_beta_binomial_lpmf_wrapped" "mi_beta_binomial_lpmf_unwrapped" [@@noalloc]
-external mi_beta_binomial_rng : int -> (float [@unboxed]) -> (float [@unboxed]) -> mi_rng -> int
+external mi_beta_binomial_rng : (int [@untagged]) -> (float [@unboxed]) -> (float [@unboxed]) -> mi_rng -> int
   = "mi_beta_binomial_rng_wrapped" "mi_beta_binomial_rng_unwrapped" [@@noalloc]
 let mi_beta_binomial_rng_ : int -> float -> float -> int = fun n a b -> mi_beta_binomial_rng n a b !global_rng
 
@@ -24,9 +24,9 @@ external mi_beta_rng : (float [@unboxed]) -> (float [@unboxed]) -> mi_rng -> (fl
   = "mi_beta_rng_wrapped" "mi_beta_rng_unwrapped" [@@noalloc]
 let mi_beta_rng_ : float -> float -> float = fun a b -> mi_beta_rng a b !global_rng
 
-external mi_binomial_lpmf : int -> int -> (float [@unboxed]) -> (float [@unboxed])
+external mi_binomial_lpmf : (int [@untagged]) -> (int [@untagged]) -> (float [@unboxed]) -> (float [@unboxed])
   = "mi_binomial_lpmf_wrapped" "mi_binomial_lpmf_unwrapped" [@@noalloc]
-external mi_binomial_rng : int -> (float [@unboxed]) -> mi_rng -> int
+external mi_binomial_rng : (int [@untagged]) -> (float [@unboxed]) -> mi_rng -> int
   = "mi_binomial_rng_wrapped" "mi_binomial_rng_unwrapped" [@@noalloc]
 let mi_binomial_rng_ : int -> float -> int = fun n p -> mi_binomial_rng n p !global_rng
 
@@ -38,9 +38,9 @@ external mi_chi_square_rng : (float [@unboxed]) -> mi_rng -> (float [@unboxed])
   = "mi_chi_square_rng_wrapped" "mi_chi_square_rng_unwrapped" [@@noalloc]
 let mi_chi_square_rng_ : float -> float = fun nu -> mi_chi_square_rng nu !global_rng
 
-external mi_discrete_range_lpmf : int -> int -> int -> (float [@unboxed])
+external mi_discrete_range_lpmf : (int [@untagged]) -> (int [@untagged]) -> (int [@untagged]) -> (float [@unboxed])
   = "mi_discrete_range_lpmf_wrapped" "mi_discrete_range_lpmf_unwrapped" [@@noalloc]
-external mi_discrete_range_rng : int -> int -> mi_rng -> int
+external mi_discrete_range_rng : (int [@untagged]) -> (int [@untagged]) -> mi_rng -> int
   = "mi_discrete_range_rng_wrapped" "mi_discrete_range_rng_unwrapped" [@@noalloc]
 let mi_discrete_range_rng_ : int -> int -> int = fun lower upper -> mi_discrete_range_rng lower upper !global_rng
 
@@ -58,7 +58,7 @@ external mi_gamma_rng : (float [@unboxed]) -> (float [@unboxed]) -> mi_rng -> (f
   = "mi_gamma_rng_wrapped" "mi_gamma_rng_unwrapped" [@@noalloc]
 let mi_gamma_rng_ : float -> float -> float = fun a b -> mi_gamma_rng a b !global_rng
 
-external mi_neg_binomial_lpmf : int -> (float [@unboxed]) -> (float [@unboxed]) -> (float [@unboxed])
+external mi_neg_binomial_lpmf : (int [@untagged]) -> (float [@unboxed]) -> (float [@unboxed]) -> (float [@unboxed])
   = "mi_neg_binomial_lpmf_wrapped" "mi_neg_binomial_lpmf_unwrapped" [@@noalloc]
 external mi_neg_binomial_rng : (float [@unboxed]) -> (float [@unboxed]) -> mi_rng -> int
   = "mi_neg_binomial_rng_wrapped" "mi_neg_binomial_rng_unwrapped" [@@noalloc]
@@ -76,7 +76,7 @@ external mi_pareto_type_2_rng : (float [@unboxed]) -> (float [@unboxed]) -> (flo
   = "mi_pareto_type_2_rng_wrapped" "mi_pareto_type_2_rng_unwrapped" [@@noalloc]
 let mi_pareto_type_2_rng_ : float -> float -> float -> float = fun mu lambda alpha -> mi_pareto_type_2_rng mu lambda alpha !global_rng
 
-external mi_poisson_lpmf : int -> (float [@unboxed]) -> (float [@unboxed])
+external mi_poisson_lpmf : (int [@untagged]) -> (float [@unboxed]) -> (float [@unboxed])
   = "mi_poisson_lpmf_wrapped" "mi_poisson_lpmf_unwrapped" [@@noalloc]
 external mi_poisson_rng : (float [@unboxed]) -> mi_rng -> int
   = "mi_poisson_rng_wrapped" "mi_poisson_rng_unwrapped" [@@noalloc]

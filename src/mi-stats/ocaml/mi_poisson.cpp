@@ -6,7 +6,7 @@
 #include "./mi_rng.cpp"
 
 extern "C" CAMLprim double mi_poisson_lpmf_unwrapped(value n, double lambda) {
-  return mi_catch([&] { return mi_poisson_lpmf(Long_val(n), lambda); });
+  return mi_catch([&] { return mi_poisson_lpmf(n, lambda); });
 }
 
 extern "C" CAMLprim value mi_poisson_lpmf_wrapped(value n, value lambda) {

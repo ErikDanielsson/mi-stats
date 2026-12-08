@@ -6,7 +6,7 @@
 #include "./mi_rng.cpp"
 
 extern "C" CAMLprim double mi_neg_binomial_lpmf_unwrapped(value n, double alpha, double beta) {
-  return mi_catch([&] { return mi_neg_binomial_lpmf(Long_val(n), alpha, beta); });
+  return mi_catch([&] { return mi_neg_binomial_lpmf(n, alpha, beta); });
 }
 
 extern "C" CAMLprim value mi_neg_binomial_lpmf_wrapped(value n, value alpha, value beta) {
