@@ -9,28 +9,23 @@
 
 // Parameterized by shape alpha and rate beta, as in Stan.
 inline double mi_gamma_lpdf(double y, double alpha, double beta) {
-  double value;
   try {
-    value = stan::math::gamma_lpdf(y, alpha, beta);
+    return stan::math::gamma_lpdf(y, alpha, beta);
   }
   catch (std::domain_error &e) {
     stan::math::gamma_lpdf(0.1, alpha, beta);
     return -static_cast<double>(INFINITY);
   }
-  return value;
 }
 
 inline double mi_gamma_cdf(double y, double alpha, double beta) {
-  return stan::math::gamma_cdf(y, alpha, beta);
-  double value;
   try {
-    value = stan::math::gamma_cdf(y, alpha, beta);
+    return stan::math::gamma_cdf(y, alpha, beta);
   }
   catch (std::domain_error &e) {
     stan::math::gamma_cdf(0.1, alpha, beta);
     return 0.;
   }
-  return value;
 }
 
 inline double mi_gamma_rng(double alpha, double beta, mi_rng &rng) {

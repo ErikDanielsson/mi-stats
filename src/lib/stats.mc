@@ -38,9 +38,12 @@ let betaLogPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
   if or 
     (and (eqf x 0.) (eqf alpha 1.)) 
     (and (eqf x 1.) (eqf beta 1.)) then
-      log (subf (addf alpha beta) 1.)
+      if and (eqf x 0.) (eqf alpha 1.) then
+        log beta
+      else
+        log alpha
   else 
-      externalBetaLogPdf x alpha beta
+    externalBetaLogPdf x alpha beta
 let betaPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
   exp (betaLogPdf alpha beta x)
 let betaSample = lam alpha:Float. lam beta:Float.
@@ -102,8 +105,14 @@ external externalGammaCdf : Float -> Float -> Float -> Float
 external externalGammaSample ! : Float -> Float -> Float
 let gammaLogPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
   -- for continuity purposes
-  if (and (eqf x 0.) (eqf alpha 1.)) then
-      log beta
+  if eqf x 0. then
+    if ltf alpha 1. then
+      inf
+    else
+      if eqf alpha 1. then
+        log beta
+      else
+        negf inf
   else 
     externalGammaLogPdf x alpha beta
 let gammaPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
@@ -271,16 +280,16 @@ utest chiSquarePdf 2. (negf inf) with 0. using _eqf in
 utest chiSquarePdf 2. inf with 0. using _eqf in
 
 utest chiSquareCdf 3. -1. with 0. using _eqf in
---utest chiSquareCdf 2. 0. with 0. using _eqf in
---utest chiSquareCdf 2. (negf inf) with 0. using _eqf in
---utest chiSquareCdf 2. inf with 0. using _eqf in
+utest chiSquareCdf 2. 0. with 0. using _eqf in
+utest chiSquareCdf 2. (negf inf) with 0. using _eqf in
+utest chiSquareCdf 2. inf with 1. using _eqf in
 
 utest chiSquarePdf 2. 1. with 0.303265329856 using _eqf in
 utest chiSquarePdf 4. 1. with 0.151632664928 using _eqf in
 utest chiSquarePdf 6. 2. with 0.091969860293 using _eqf in
---utest exp (chiSquareLogPdf 4. 2.) with 0.183939720586 using _eqf in
---utest chiSquareCdf 2. 1. with 0.393469340287 using _eqf in
---utest chiSquareCdf 4. 2. with 0.264241117657 using _eqf in
+utest exp (chiSquareLogPdf 4. 2.) with 0.183939720586 using _eqf in
+utest chiSquareCdf 2. 1. with 0.393469340287 using _eqf in
+utest chiSquareCdf 4. 2. with 0.264241117657 using _eqf in
 utest chiSquareSample 2. with 0. using lam a. lam b. geqf a 0. in
 
 -- Testing Discrete range (the values distinguish lower and upper, with both bounds inclusive)
@@ -311,7 +320,7 @@ utest gammaPdf 2. 3. -1. with 0. using _eqf in
 utest gammaPdf 2. 3. (negf inf) with 0. using _eqf in
 utest gammaPdf 2. 3. inf with 0. using _eqf in
 
-utest gammaPdf 0.1 3. 0. with 0. using _eqf in
+utest gammaPdf 0.1 3. 0. with inf using eqf in
 utest gammaPdf 1. 3. 0. with 3. using _eqf in
 utest gammaPdf 1.1 3. 0. with 0. using _eqf in
 
