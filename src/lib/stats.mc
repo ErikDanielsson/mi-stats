@@ -181,7 +181,13 @@ let uniformSample : Float -> Float -> Float = lam alpha. lam beta.
 let geometricSample : Float -> Int = lam p.
   negBinomialSample 1. (divf p (subf 1. p))
 let geometricLogPmf : Float -> Int -> Float = lam p. lam x.
-  addf (mulf (int2float x) (log (subf 1. p))) (log p)
+  if or (ltf p 0.) (gtf p 1.) then
+    error "ERROR(mi-stats): geometricLogPmf: p is out of bound, but must be [0,1]"
+  else
+    if (lti x 0) then
+      negf inf
+    else
+      addf (mulf (int2float x) (log (subf 1. p))) (log p)
 let geometricPmf : Float -> Int -> Float = lam p. lam x.
   exp (geometricLogPmf p x)
 
@@ -196,16 +202,16 @@ let lomaxSample : Float -> Float -> Float = lam lambda. lam alpha.
 -- Reciprocal (log-uniform) on [a, b]
 let reciprocalSample : Float -> Float -> Float = lam a. lam b.
   exp (uniformSample (log a) (log b))
-let reciprocalPdf : Float -> Float -> Float -> Float = lam a. lam b. lam x.
-  if geqf x a then
-    if leqf x b then divf 1.0 (mulf (log (divf b a)) x)
-    else 0.
-  else 0.
 let reciprocalLogPdf : Float -> Float -> Float -> Float = lam a. lam b. lam x.
-  if geqf x a then
-    if leqf x b then negf (log (mulf (log (divf b a)) x))
+  if and (gtf a 0.) (gtf b a) then
+    if geqf x a then
+      if leqf x b then negf (log (mulf (log (divf b a)) x))
+      else negf inf
     else negf inf
-  else negf inf
+  else
+    error "ERROR(mi-stats): reciprocalLogPdf: paramters are defined as 0 < a < b"
+let reciprocalPdf : Float -> Float -> Float -> Float = lam a. lam b. lam x.
+  exp (reciprocalLogPdf a b x)
 
 -- Seed
 external externalMiStatsSetSeed ! : Int -> ()
@@ -406,6 +412,7 @@ utest lomaxLogPdf 1. 1. 0.1 with -0.190620359609 using _eqf in
 utest lomaxSample 2. 3. with 0.5 using lam a. lam b. geqf a b in
 
 -- Testing Geometric
+utest geometricPmf 0.3 -1 with 0. using _eqf in
 utest geometricPmf 0.3 0 with 0.3 using _eqf in
 utest exp (geometricLogPmf 0.3 1) with 0.21 using _eqf in
 utest geometricPmf 0.3 2 with 0.147 using _eqf in
