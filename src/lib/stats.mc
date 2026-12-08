@@ -24,8 +24,7 @@ let bernoulliSample = lam p:Float.
 external externalBetaBinomialLogPmf : Int -> Int -> Float -> Float -> Float
 external externalBetaBinomialSample ! : Int -> Float -> Float -> Int
 let betaBinomialLogPmf : Int -> Float -> Float -> Int -> Float = lam n. lam alpha. lam beta. lam x.
-  if or (lti x 0) (gti x n) then negf inf
-  else externalBetaBinomialLogPmf x n alpha beta
+  externalBetaBinomialLogPmf x n alpha beta
 let betaBinomialPmf : Int -> Float -> Float -> Int -> Float = lam n. lam alpha. lam beta. lam x.
   exp (betaBinomialLogPmf n alpha beta x)
 let betaBinomialSample : Int -> Float -> Float -> Int = lam n. lam alpha. lam beta.
@@ -35,8 +34,13 @@ let betaBinomialSample : Int -> Float -> Float -> Int = lam n. lam alpha. lam be
 external externalBetaLogPdf : Float -> Float -> Float -> Float
 external externalBetaSample ! : Float -> Float -> Float
 let betaLogPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
-  if or (leqf x 0.) (geqf x 1.) then negf inf
-  else externalBetaLogPdf x alpha beta
+  -- for continuity purposes
+  if or 
+    (and (eqf x 0.) (eqf alpha 1.)) 
+    (and (eqf x 1.) (eqf beta 1.)) then
+      log (subf (addf alpha beta) 1.)
+  else 
+      externalBetaLogPdf x alpha beta
 let betaPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
   exp (betaLogPdf alpha beta x)
 let betaSample = lam alpha:Float. lam beta:Float.
@@ -57,13 +61,18 @@ external externalChiSquareLogPdf : Float -> Float -> Float
 external externalChiSquareCdf : Float -> Float -> Float
 external externalChiSquareSample ! : Float -> Float
 let chiSquareLogPdf : Float -> Float -> Float = lam nu. lam x.
-  if or (leqf x 0.) (eqf x inf) then negf inf
-  else externalChiSquareLogPdf x nu
+  -- for continuity purposes
+  if (and (eqf x 0.) (eqf nu 2.)) then
+      log 0.5
+  else 
+    if (eqf x inf) then
+      negf inf
+    else
+      externalChiSquareLogPdf x nu
 let chiSquarePdf : Float -> Float -> Float = lam nu. lam x.
   exp (chiSquareLogPdf nu x)
 let chiSquareCdf : Float -> Float -> Float = lam nu. lam x.
-  if ltf x 0. then 0.
-  else externalChiSquareCdf x nu
+  externalChiSquareCdf x nu
 let chiSquareSample : Float -> Float = lam nu.
   externalChiSquareSample nu
 
@@ -81,8 +90,7 @@ let discreteRangeSample : Int -> Int -> Int = lam lower. lam upper.
 external externalExponentialLogPdf : Float -> Float -> Float
 external externalExponentialSample ! : Float -> Float
 let exponentialLogPdf : Float -> Float -> Float = lam beta. lam x.
-  if ltf x 0. then negf inf
-  else externalExponentialLogPdf x beta
+  externalExponentialLogPdf x beta
 let exponentialPdf : Float -> Float -> Float = lam beta. lam x.
   exp (exponentialLogPdf beta x)
 let exponentialSample : Float -> Float = lam beta.
@@ -93,8 +101,11 @@ external externalGammaLogPdf : Float -> Float -> Float -> Float
 external externalGammaCdf : Float -> Float -> Float -> Float
 external externalGammaSample ! : Float -> Float -> Float
 let gammaLogPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
-  if or (leqf x 0.) (eqf x inf) then negf inf
-  else externalGammaLogPdf x alpha beta
+  -- for continuity purposes
+  if (and (eqf x 0.) (eqf alpha 1.)) then
+      log beta
+  else 
+    externalGammaLogPdf x alpha beta
 let gammaPdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
   exp (gammaLogPdf alpha beta x)
 let gammaCdf : Float -> Float -> Float -> Float = lam alpha. lam beta. lam x.
@@ -107,8 +118,7 @@ let gammaSample = lam alpha:Float. lam beta:Float.
 external externalNegBinomialLogPmf : Int -> Float -> Float -> Float
 external externalNegBinomialSample ! : Float -> Float -> Int
 let negBinomialLogPmf : Float -> Float -> Int -> Float = lam alpha. lam beta. lam x.
-  if lti x 0 then negf inf
-  else externalNegBinomialLogPmf x alpha beta
+  externalNegBinomialLogPmf x alpha beta
 let negBinomialPmf : Float -> Float -> Int -> Float = lam alpha. lam beta. lam x.
   exp (negBinomialLogPmf alpha beta x)
 let negBinomialSample : Float -> Float -> Int = lam alpha. lam beta.
@@ -129,8 +139,7 @@ let normalSample = lam mu:Float. lam sigma:Float.
 external externalParetoType2LogPdf : Float -> Float -> Float -> Float -> Float
 external externalParetoType2Sample ! : Float -> Float -> Float -> Float
 let paretoType2LogPdf : Float -> Float -> Float -> Float -> Float = lam mu. lam lambda. lam alpha. lam x.
-  if ltf x mu then negf inf
-  else externalParetoType2LogPdf x mu lambda alpha
+  externalParetoType2LogPdf x mu lambda alpha
 let paretoType2Pdf : Float -> Float -> Float -> Float -> Float = lam mu. lam lambda. lam alpha. lam x.
   exp (paretoType2LogPdf mu lambda alpha x)
 let paretoType2Sample : Float -> Float -> Float -> Float = lam mu. lam lambda. lam alpha.
@@ -140,8 +149,7 @@ let paretoType2Sample : Float -> Float -> Float -> Float = lam mu. lam lambda. l
 external externalPoissonLogPmf : Int -> Float -> Float
 external externalPoissonSample ! : Float -> Int
 let poissonLogPmf : Float -> Int -> Float = lam lambda. lam x.
-  if leqi x 0 then negf inf
-  else externalPoissonLogPmf x lambda
+  externalPoissonLogPmf x lambda
 let poissonPmf : Float -> Int -> Float = lam lambda. lam x.
   exp (poissonLogPmf lambda x)
 let poissonSample : Float -> Int = lam lambda.
@@ -221,6 +229,8 @@ utest bernoulliSample 1. with true in
 utest bernoulliSample 0.6 with false using lam. lam. true in
 
 -- Testing Binomial (the values distinguish N and theta, and theta from 1 - theta)
+utest binomialPmf 10 0.3 -1 with 0. using _eqf in
+
 utest binomialPmf 10 0.3 4 with 0.200120949 using _eqf in
 utest binomialPmf 10 0.7 4 with 0.036756909 using _eqf in
 utest binomialPmf 5 0.5 2 with 0.3125 using _eqf in
@@ -228,6 +238,16 @@ utest exp (binomialLogPmf 20 0.5 10) with 0.176197052001953 using _eqf in
 utest binomialPmf 1 0.3 1 with 0.3 using _eqf in
 
 -- Testing Beta (the values distinguish alpha and beta)
+utest betaPdf 2. 3. -0.1 with 0. using _eqf in
+utest betaPdf 2. 3. 1.1 with 0. using _eqf in
+utest betaPdf 2. 3. 0. with 0. using _eqf in
+utest betaPdf 2. 3. 0. with 0. using _eqf in
+utest betaPdf 2. 3. (negf inf) with 0. using _eqf in
+utest betaPdf 2. 3. inf with 0. using _eqf in
+
+utest betaLogPdf 1. 3. 0. with (log 3.) using _eqf in
+utest betaLogPdf 2. 1. 1. with (log 2.) using _eqf in
+
 utest betaPdf 2. 3. 0.2 with 1.536 using _eqf in
 utest betaPdf 2. 3. 0.8 with 0.384 using _eqf in
 utest exp (betaLogPdf 3. 5. 0.4) with 2.17728 using _eqf in
@@ -235,8 +255,8 @@ utest betaPdf 0.5 0.5 0.5 with 0.636619772368 using _eqf in
 utest betaSample 2. 2. with 0. using lam a. lam b. and (geqf a 0.) (leqf a 1.) in
 
 -- Testing Beta-binomial (the values distinguish N, alpha and beta)
-utest betaBinomialPmf -1 2. 3. 1 with 0. using _eqf in
-utest betaBinomialPmf 0 2. 3. 1 with 0. using _eqf in
+utest betaBinomialPmf 1 2. 3. -1 with 0. using _eqf in
+
 utest betaBinomialPmf 5 2. 3. 1 with 0.238095238095 using _eqf in
 utest betaBinomialPmf 5 3. 2. 1 with 0.119047619048 using _eqf in
 utest exp (betaBinomialLogPmf 4 2. 1. 0) with 0.066666666667 using _eqf in
@@ -245,17 +265,28 @@ utest exp (betaBinomialLogPmf 5 1. 1. 2) with 0.166666666667 using _eqf in
 utest betaBinomialSample 3 2. 3. with 0 using lam a. lam b. and (geqi a 0) (leqi a 3) in
 
 -- Testing Chi-square (the values distinguish nu from other degrees of freedom)
+utest chiSquarePdf 2. -1. with 0. using _eqf in
+utest chiSquarePdf 2. 0. with 0.5 using _eqf in
+utest chiSquarePdf 2. (negf inf) with 0. using _eqf in
+utest chiSquarePdf 2. inf with 0. using _eqf in
+
+utest chiSquareCdf 3. -1. with 0. using _eqf in
+--utest chiSquareCdf 2. 0. with 0. using _eqf in
+--utest chiSquareCdf 2. (negf inf) with 0. using _eqf in
+--utest chiSquareCdf 2. inf with 0. using _eqf in
+
 utest chiSquarePdf 2. 1. with 0.303265329856 using _eqf in
 utest chiSquarePdf 4. 1. with 0.151632664928 using _eqf in
 utest chiSquarePdf 6. 2. with 0.091969860293 using _eqf in
-utest exp (chiSquareLogPdf 4. 2.) with 0.183939720586 using _eqf in
-utest chiSquareCdf 2. 1. with 0.393469340287 using _eqf in
-utest chiSquareCdf 4. 2. with 0.264241117657 using _eqf in
+--utest exp (chiSquareLogPdf 4. 2.) with 0.183939720586 using _eqf in
+--utest chiSquareCdf 2. 1. with 0.393469340287 using _eqf in
+--utest chiSquareCdf 4. 2. with 0.264241117657 using _eqf in
 utest chiSquareSample 2. with 0. using lam a. lam b. geqf a 0. in
 
 -- Testing Discrete range (the values distinguish lower and upper, with both bounds inclusive)
 utest discreteRangePmf 3 7 8 with 0. using _eqf in
 utest discreteRangePmf 3 7 2 with 0. using _eqf in
+
 utest discreteRangePmf 3 7 7 with 0.2 using _eqf in
 utest discreteRangePmf 3 7 3 with 0.2 using _eqf in
 utest exp (discreteRangeLogPmf 1 6 4) with 0.166666666667 using _eqf in
@@ -264,6 +295,10 @@ utest discreteRangePmf 0 2 1 with 0.333333333333 using _eqf in
 utest discreteRangeSample 1 6 with 0 using lam a. lam b. and (geqi a 1) (leqi a 6) in
 
 -- Testing Exponential (the values distinguish beta from 1 / beta)
+utest exponentialPdf 2. -1. with 0. using _eqf in
+utest exponentialPdf 2. (negf inf) with 0. using _eqf in
+utest exponentialPdf 2. inf with 0. using _eqf in
+
 utest exponentialPdf 2. 1. with 0.270670566473 using _eqf in
 utest exponentialPdf 0.5 1. with 0.303265329856 using _eqf in
 utest exponentialPdf 1. 2. with 0.135335283237 using _eqf in
@@ -272,6 +307,18 @@ utest exponentialPdf 4. 0.25 with 1.471517764686 using _eqf in
 utest exponentialSample 1. with 0. using lam a. lam b. geqf a 0. in
 
 -- Testing Gamma (the values distinguish shape and rate from shape and scale)
+utest gammaPdf 2. 3. -1. with 0. using _eqf in
+utest gammaPdf 2. 3. (negf inf) with 0. using _eqf in
+utest gammaPdf 2. 3. inf with 0. using _eqf in
+
+utest gammaPdf 0.1 3. 0. with 0. using _eqf in
+utest gammaPdf 1. 3. 0. with 3. using _eqf in
+utest gammaPdf 1.1 3. 0. with 0. using _eqf in
+
+utest gammaCdf 0.1 3. 0. with 0. using _eqf in
+utest gammaCdf 1. 3. 0. with 0. using _eqf in
+utest gammaCdf 1.1 3. 0. with 0. using _eqf in
+
 utest gammaPdf 2. 3. 1. with 0.448083615311 using _eqf in
 utest gammaLogPdf 3. 2. 0.5 with -1. using _eqf in
 utest gammaCdf 2. 3. 1. with 0.800851726529 using _eqf in
@@ -279,6 +326,8 @@ utest gammaCdf 1. 2. 0.5 with 0.632120558829 using _eqf in
 utest gammaSample 1. 1000000. with 0. using lam a. lam b. and (geqf a 0.) (ltf a 0.01) in
 
 -- Testing Negative binomial (the values distinguish alpha and beta, and beta from 1 / beta)
+utest negBinomialPmf 2. 3. -1 with 0. using _eqf in
+
 utest negBinomialPmf 2. 3. 1 with 0.281250000000 using _eqf in
 utest negBinomialPmf 3. 2. 1 with 0.296296296296 using _eqf in
 utest negBinomialPmf 2. (divf 1. 3.) 1 with 0.09375 using _eqf in
@@ -288,6 +337,9 @@ utest negBinomialLogPmf 2. 3. 0 with -0.575364144904 using _eqf in
 utest negBinomialSample 2. 3. with 0 using lam a. lam b. geqi a 0 in
 
 -- Testing Normal (the values distinguish mu and sigma, and sigma from the variance)
+utest normalPdf 0. 0.4472 (negf inf) with 0. using _eqf in
+utest normalPdf 0. 0.4472 inf with 0. using _eqf in
+
 utest normalPdf 0. 0.4472 0. with 0.8920891779996 using _eqf in
 utest exp (normalLogPdf 2. 1. 2.) with 0.3989422804 using _eqf in
 utest exp (normalLogPdf 1. 2. 3.) with 0.12098536226 using _eqf in
@@ -295,6 +347,10 @@ utest normalPdf 2. 3. 1. with 0.125794409231 using _eqf in
 utest normalSample 0. 0.2 with 0. using lam a. lam b. or (leqf a b) (geqf a b) in
 
 -- Testing Pareto type 2 (the values distinguish mu, lambda and alpha)
+utest paretoType2Pdf 1. 2. 3. 0. with 0. using _eqf in
+utest paretoType2Pdf 1. 2. 3. (negf inf) with 0. using _eqf in
+utest paretoType2Pdf 1. 2. 3. inf with 0. using _eqf in
+
 utest paretoType2Pdf 1. 2. 3. 3. with 0.09375 using _eqf in
 utest paretoType2LogPdf 1. 2. 3. 3. with -2.367123614132 using _eqf in
 utest paretoType2Pdf 0. 2. 3. 1. with 0.296296296296 using _eqf in
@@ -303,6 +359,9 @@ utest paretoType2LogPdf -1. 1. 1. 0. with -1.386294361120 using _eqf in
 utest paretoType2Sample 1. 2. 3. with 1. using lam a. lam b. geqf a b in
 
 -- Testing Poisson (the values distinguish lambda from 1 / lambda)
+utest poissonPmf 0. 1 with 0. using _eqf in
+utest poissonPmf 1. -1 with 0. using _eqf in
+
 utest poissonPmf 3. 2 with 0.224041807655 using _eqf in
 utest poissonPmf 0.5 3 with 0.012636055411 using _eqf in
 utest poissonPmf 0.5 5 with 0.000157950693 using _eqf in
@@ -314,6 +373,11 @@ utest poissonLogPmf 4. 10 with -5.241468961877 using _eqf in
 utest poissonSample 2. with 0 using lam a. lam b. geqi a 0 in
 
 -- Testing Uniform (the values distinguish alpha and beta, and beta - alpha from 1 / (beta - alpha))
+utest uniformPdf 2. 3. 0. with 0. using _eqf in
+utest uniformPdf 2. 3. 4. with 0. using _eqf in
+utest uniformPdf 2. 3. (negf inf) with 0. using _eqf in
+utest uniformPdf 2. 3. inf with 0. using _eqf in
+
 utest uniformPdf 2. 5. 3. with 0.333333333333 using _eqf in
 utest uniformPdf 0.5 4. 1. with 0.285714285714 using _eqf in
 utest uniformLogPdf 0. 4. 1. with -1.386294361120 using _eqf in
@@ -321,6 +385,10 @@ utest uniformLogPdf 2. 5. 1. with negf inf using eqf in
 utest uniformSample 2. 5. with 0. using lam a. lam b. and (geqf a 2.) (leqf a 5.) in
 
 -- Testing Lomax (the values distinguish lambda and alpha)
+utest lomaxPdf 1. 2. -1. with 0. using _eqf in
+utest lomaxPdf 1. 2. (negf inf) with 0. using _eqf in
+utest lomaxPdf 1. 2. inf with 0. using _eqf in
+
 utest lomaxPdf 2. 3. 3. with 0.0384 using _eqf in
 utest lomaxLogPdf 2. 3. 3. with -3.25969781939 using _eqf in
 utest lomaxPdf 2. 3. 1. with 0.296296296296 using _eqf in

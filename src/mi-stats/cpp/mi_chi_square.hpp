@@ -9,11 +9,26 @@
 
 // Parameterized by degrees of freedom nu, as in Stan.
 inline double mi_chi_square_lpdf(double y, double nu) {
-  return stan::math::chi_square_lpdf(y, nu);
+  double value;
+  try {
+    value = stan::math::chi_square_lpdf(y, nu);
+  }
+  catch (std::domain_error &e) {
+    stan::math::chi_square_lpdf(0.5, nu);
+    return -static_cast<double>(INFINITY);
+  }
+  return value;
 }
 
 inline double mi_chi_square_cdf(double y, double nu) {
-  return stan::math::chi_square_cdf(y, nu);
+  double value;
+  try {
+    value = stan::math::chi_square_cdf(y, nu);
+  }
+  catch (std::domain_error &e) {
+    stan::math::chi_square_cdf(0.5, nu);
+    return 0.;
+  }
 }
 
 inline double mi_chi_square_rng(double nu, mi_rng &rng) {

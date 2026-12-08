@@ -9,7 +9,15 @@
 // Parameterized by the number of trials N and the success probability theta,
 // as in Stan.
 inline double mi_binomial_lpmf(int n, int N, double theta) {
-  return stan::math::binomial_lpmf(n, N, theta);
+  double value;
+  try {
+    value = stan::math::binomial_lpmf(n, N, theta);
+  }
+  catch (std::domain_error &e) {
+    stan::math::binomial_lpmf(0, N, theta);
+    return -static_cast<double>(INFINITY);
+  }
+  return value;
 }
 
 inline int mi_binomial_rng(int N, double theta, mi_rng &rng) {
