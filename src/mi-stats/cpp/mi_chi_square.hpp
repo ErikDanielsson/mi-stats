@@ -8,12 +8,24 @@
 #include "./mi_rng.hpp"
 
 // Parameterized by degrees of freedom nu, as in Stan.
-inline double mi_chi_square_lpdf(double x, double nu) {
-  return stan::math::chi_square_lpdf(x, nu);
+inline double mi_chi_square_lpdf(double y, double nu) {
+  try {
+    return stan::math::chi_square_lpdf(y, nu);
+  }
+  catch (std::domain_error &e) {
+    stan::math::chi_square_lpdf(0.5, nu);
+    return -static_cast<double>(INFINITY);
+  }
 }
 
-inline double mi_chi_square_cdf(double x, double nu) {
-  return stan::math::chi_square_cdf(x, nu);
+inline double mi_chi_square_cdf(double y, double nu) {
+  try {
+    return stan::math::chi_square_cdf(y, nu);
+  }
+  catch (std::domain_error &e) {
+    stan::math::chi_square_cdf(0.5, nu);
+    return 0.;
+  }
 }
 
 inline double mi_chi_square_rng(double nu, mi_rng &rng) {

@@ -33,16 +33,16 @@ let miStatsExtMap =
         cLibraries = []
       }
     ]),
-    ("externalBinomialLogPmf", [
-      { expr = "Mi_stats.mi_binomial_lpmf",
-        ty = tyarrows_ [tyint_, tyint_, tyfloat_, tyfloat_],
+    ("externalBetaBinomialLogPmf", [
+      { expr = "Mi_stats.mi_beta_binomial_lpmf",
+        ty = tyarrows_ [tyint_, tyint_, tyfloat_, tyfloat_, tyfloat_],
         libraries = ["mi_stats"],
         cLibraries = []
       }
     ]),
-    ("externalBinomialSample", [
-      { expr = "Mi_stats.mi_binomial_rng_",
-        ty = tyarrows_ [tyint_, tyfloat_, tyint_],
+    ("externalBetaBinomialSample", [
+      { expr = "Mi_stats.mi_beta_binomial_rng_",
+        ty = tyarrows_ [tyint_, tyfloat_, tyfloat_, tyint_],
         libraries = ["mi_stats"],
         cLibraries = []
       }
@@ -61,16 +61,16 @@ let miStatsExtMap =
         cLibraries = []
       }
     ]),
-    ("externalBetaBinomialLogPmf", [
-      { expr = "Mi_stats.mi_beta_binomial_lpmf",
-        ty = tyarrows_ [tyint_, tyint_, tyfloat_, tyfloat_, tyfloat_],
+        ("externalBinomialLogPmf", [
+      { expr = "Mi_stats.mi_binomial_lpmf",
+        ty = tyarrows_ [tyint_, tyint_, tyfloat_, tyfloat_],
         libraries = ["mi_stats"],
         cLibraries = []
       }
     ]),
-    ("externalBetaBinomialSample", [
-      { expr = "Mi_stats.mi_beta_binomial_rng_",
-        ty = tyarrows_ [tyint_, tyfloat_, tyfloat_, tyint_],
+    ("externalBinomialSample", [
+      { expr = "Mi_stats.mi_binomial_rng_",
+        ty = tyarrows_ [tyint_, tyfloat_, tyint_],
         libraries = ["mi_stats"],
         cLibraries = []
       }
@@ -159,20 +159,6 @@ let miStatsExtMap =
         cLibraries = []
       }
     ]),
-    ("externalPoissonLogPmf", [
-      { expr = "Mi_stats.mi_poisson_lpmf",
-        ty = tyarrows_ [tyint_, tyfloat_, tyfloat_],
-        libraries = ["mi_stats"],
-        cLibraries = []
-      }
-    ]),
-    ("externalPoissonSample", [
-      { expr = "Mi_stats.mi_poisson_rng_",
-        ty = tyarrows_ [tyfloat_, tyint_],
-        libraries = ["mi_stats"],
-        cLibraries = []
-      }
-    ]),
     ("externalNormalLogPdf", [
       { expr = "Mi_stats.mi_normal_lpdf",
         ty = tyarrows_ [tyfloat_, tyfloat_, tyfloat_, tyfloat_],
@@ -183,6 +169,20 @@ let miStatsExtMap =
     ("externalNormalSample", [
       { expr = "Mi_stats.mi_normal_rng_",
         ty = tyarrows_ [tyfloat_, tyfloat_, tyfloat_],
+        libraries = ["mi_stats"],
+        cLibraries = []
+      }
+    ]),
+    ("externalPoissonLogPmf", [
+      { expr = "Mi_stats.mi_poisson_lpmf",
+        ty = tyarrows_ [tyint_, tyfloat_, tyfloat_],
+        libraries = ["mi_stats"],
+        cLibraries = []
+      }
+    ]),
+    ("externalPoissonSample", [
+      { expr = "Mi_stats.mi_poisson_rng_",
+        ty = tyarrows_ [tyfloat_, tyint_],
         libraries = ["mi_stats"],
         cLibraries = []
       }

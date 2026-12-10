@@ -8,7 +8,13 @@
 
 // Parameterized by the rate lambda (the mean), as in Stan.
 inline double mi_poisson_lpmf(int n, double lambda) {
-  return stan::math::poisson_lpmf(n, lambda);
+  try {
+    return stan::math::poisson_lpmf(n, lambda);
+  }
+  catch (std::domain_error &e) {
+    stan::math::poisson_lpmf(1, lambda);
+    return -static_cast<double>(INFINITY);
+  }
 }
 
 inline int mi_poisson_rng(double lambda, mi_rng &rng) {

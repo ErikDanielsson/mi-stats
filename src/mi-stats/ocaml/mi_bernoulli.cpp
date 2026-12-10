@@ -5,14 +5,14 @@
 #include "./mi_error.cpp"
 #include "./mi_rng.cpp"
 
-extern "C" CAMLprim double mi_bernoulli_lpmf_unwrapped(value n, double theta) {
-  return mi_catch([&] { return mi_bernoulli_lpmf(Bool_val(n), theta); });
+extern "C" CAMLprim double mi_bernoulli_lpmf_unwrapped(value y, double theta) {
+  return mi_catch([&] { return mi_bernoulli_lpmf(Bool_val(y), theta); });
 }
 
-extern "C" CAMLprim value mi_bernoulli_lpmf_wrapped(value n, value theta) {
-  CAMLparam2(n, theta);
+extern "C" CAMLprim value mi_bernoulli_lpmf_wrapped(value y, value theta) {
+  CAMLparam2(y, theta);
   CAMLreturn(caml_copy_double(mi_catch([&] {
-    return mi_bernoulli_lpmf(Bool_val(n), Double_val(theta));
+    return mi_bernoulli_lpmf(Bool_val(y), Double_val(theta));
   })));
 }
 

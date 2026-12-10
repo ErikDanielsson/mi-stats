@@ -6,7 +6,7 @@
 #include "./mi_rng.cpp"
 
 extern "C" CAMLprim double mi_beta_binomial_lpmf_unwrapped(value n, value N, double alpha, double beta) {
-  return mi_catch([&] { return mi_beta_binomial_lpmf(Long_val(n), Long_val(N), alpha, beta); });
+  return mi_catch([&] { return mi_beta_binomial_lpmf(n, N, alpha, beta); });
 }
 
 extern "C" CAMLprim value mi_beta_binomial_lpmf_wrapped(value n, value N, value alpha, value beta) {
@@ -17,7 +17,7 @@ extern "C" CAMLprim value mi_beta_binomial_lpmf_wrapped(value n, value N, value 
 }
 
 extern "C" CAMLprim value mi_beta_binomial_rng_unwrapped(value N, double alpha, double beta, value mt) {
-  return Val_long(mi_catch([&] { return mi_beta_binomial_rng(Long_val(N), alpha, beta, Mi_rng_val(mt)); }));
+  return Val_long(mi_catch([&] { return mi_beta_binomial_rng(N, alpha, beta, Mi_rng_val(mt)); }));
 }
 
 extern "C" CAMLprim value mi_beta_binomial_rng_wrapped(value N, value alpha, value beta, value mt) {

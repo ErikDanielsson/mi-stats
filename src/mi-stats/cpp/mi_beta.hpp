@@ -7,8 +7,14 @@
 #include "./mi_rng.hpp"
 
 // Parameterized by alpha and beta, as in Stan.
-inline double mi_beta_lpdf(double x, double alpha, double beta) {
-  return stan::math::beta_lpdf(x, alpha, beta);
+inline double mi_beta_lpdf(double theta, double alpha, double beta) {
+  try {
+    return stan::math::beta_lpdf(theta, alpha, beta);
+  }
+  catch (std::domain_error &e) {
+    stan::math::beta_lpdf(0.5, alpha, beta);
+    return -static_cast<double>(INFINITY);
+  }
 }
 
 inline double mi_beta_rng(double alpha, double beta, mi_rng &rng) {
